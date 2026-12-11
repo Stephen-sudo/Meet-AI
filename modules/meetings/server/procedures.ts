@@ -3,6 +3,7 @@ import { db } from "@/db";
 import JSONL from "jsonl-parse-stringify";
 import {
   createTRPCRouter,
+  premiumProcedure,
   protectedProcedure,
 } from "@/trpc/init";
 import { agents, meetings, user } from "@/db/schema";
@@ -215,7 +216,7 @@ export const meetingsRouter = createTRPCRouter({
       return updatedMeeting;
     }),
 
-  create: protectedProcedure
+  create: premiumProcedure("meetings")
     .input(meetingInsertSchema)
     .mutation(async ({ input, ctx }) => {
       const [createdMeeting] = await db

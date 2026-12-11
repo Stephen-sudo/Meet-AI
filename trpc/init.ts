@@ -2,6 +2,15 @@ import { auth } from "@/lib/auth";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { headers } from "next/headers";
 import { cache } from "react";
+import { polarClient } from "@/lib/polar";
+import { db } from "@/db";
+import { meetings, agents } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { count } from "drizzle-orm";
+import {
+  MAX_FREE_AGENTS,
+  MAX_FREE_MEETINGS,
+} from "@/modules/premium/constants";
 export const createTRPCContext = cache(async () => {
   /**
    * @see: https://trpc.io/docs/server/context
@@ -42,3 +51,59 @@ export const protectedProcedure = baseProcedure.use(
     });
   },
 );
+
+export const premiumProcedure = (
+  entity: "meetings" | "agents",
+) =>
+  protectedProcedure.use(async ({ ctx, next }) => {
+    const customer =
+      await polarClient.customers.getStateExternal({
+        externalId: ctx.session.user.id,
+      });
+
+    const [userMeetings] = await db
+      .select({
+        count: count(meetings.id),
+      })
+      .from(meetings)
+      .where(eq(meetings.userId, ctx.session.user.id));
+
+    const [userAgents] = await db
+      .select({
+        count: count(agents.id),
+      })
+      .from(agents)
+      .where(eq(agents.userId, ctx.session.user.id));
+
+    const isPremium =
+      customer.activeSubscriptions.length > 0;
+    const isFreeAgentLimitReached =
+      userAgents.count >= MAX_FREE_AGENTS;
+    const isFreeMeetingLimitReached =
+      userMeetings.count >= MAX_FREE_MEETINGS;
+
+    const shouldThrowMeetingError =
+      entity === "meetings" &&
+      !isPremium &&
+      isFreeMeetingLimitReached;
+    const shouldThrowAgentError =
+      entity === "agents" &&
+      !isPremium &&
+      isFreeAgentLimitReached;
+
+    if (shouldThrowMeetingError) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Free meeting limit reached",
+      });
+    }
+
+    if (shouldThrowAgentError) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Free agent limit reached",
+      });
+    }
+
+    return next({ ctx: { ...ctx, customer } });
+  });
