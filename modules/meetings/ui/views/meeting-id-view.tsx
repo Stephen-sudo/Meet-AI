@@ -90,13 +90,7 @@ export const MeetingIdView = ({ meetingId }: Props) => {
         <div />
 
         {isActive && <ActiveState meetingId={meetingId} />}
-        {isUpcoming && (
-          <UpcomingState
-            meetingId={meetingId}
-            onCancelMeeting={() => {}}
-            isCancelled={false}
-          />
-        )}
+        {isUpcoming && <UpcomingState meetingId={meetingId} />}
         {isCancelled && <CancelledState />}
         {isCompleted && <CompletedState data={data} />}
         {isProcessing && <ProcessingState />}
