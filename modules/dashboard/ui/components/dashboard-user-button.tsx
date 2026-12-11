@@ -1,5 +1,8 @@
 import { authClient } from "@/lib/auth-client";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +11,11 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDownIcon, CreditCardIcon, LogOutIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  CreditCardIcon,
+  LogOutIcon,
+} from "lucide-react";
 import { GeneratedAvatar } from "@/components/generated-avatar";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -87,7 +94,7 @@ export const DashboardUserButton = () => {
           <DrawerFooter>
             <Button
               variant="outline"
-              onClick={() => router.push("/billing")}
+              onClick={() => authClient.customer.portal()}
             >
               <CreditCardIcon className="size-4 text-black" />{" "}
               Billing
@@ -112,7 +119,10 @@ export const DashboardUserButton = () => {
       >
         {data.user.image ? (
           <Avatar>
-            <AvatarImage src={data.user.image} alt={data.user.name} />
+            <AvatarImage
+              src={data.user.image}
+              alt={data.user.name}
+            />
           </Avatar>
         ) : (
           <GeneratedAvatar
@@ -122,24 +132,35 @@ export const DashboardUserButton = () => {
           />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden text-left">
-          <p className="w-full truncate text-sm">{data.user.name}</p>
+          <p className="w-full truncate text-sm">
+            {data.user.name}
+          </p>
           <p className="text-muted-foreground w-full truncate text-xs">
             {data.user.email}
           </p>
         </div>
         <ChevronDownIcon className="size-4 shrink-0" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" side="right" className="w-72">
+      <DropdownMenuContent
+        align="end"
+        side="right"
+        className="w-72"
+      >
         <DropdownMenuLabel>
           <div className="flex flex-col gap-1">
-            <span className="truncate font-medium">{data.user.name}</span>
+            <span className="truncate font-medium">
+              {data.user.name}
+            </span>
             <span className="text-muted-foreground truncate text-sm font-normal">
               {data.user.email}
             </span>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="flex cursor-pointer items-center justify-between">
+        <DropdownMenuItem
+          onClick={() => authClient.customer.portal()}
+          className="flex cursor-pointer items-center justify-between"
+        >
           Billing
           <CreditCardIcon className="size-4" />
         </DropdownMenuItem>

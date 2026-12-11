@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { agents } from "@/db/schema";
 import {
   createTRPCRouter,
+  premiumProcedure,
   protectedProcedure,
 } from "@/trpc/init";
 import { agentSchema, agentUpdateSchema } from "../schema";
@@ -147,7 +148,7 @@ export const agentsRouter = createTRPCRouter({
 
       return existingAgent;
     }),
-  create: protectedProcedure
+  create: premiumProcedure("agents")
     .input(agentSchema)
     .mutation(async ({ input, ctx }) => {
       const [createdAgent] = await db

@@ -7,6 +7,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CommandSelect } from "@/components/command-select";
 import { GeneratedAvatar } from "@/components/generated-avatar";
@@ -41,6 +42,7 @@ export const MeetingForm = ({
 }: MeetingFormProps) => {
   const queryClient = useQueryClient();
   const trpc = useTRPC();
+  const router = useRouter();
 
   const [openNewAgentDialog, setOpenNewAgentDialog] =
     useState(false);
@@ -78,9 +80,12 @@ export const MeetingForm = ({
 
   const createMeeting = useMutation(
     trpc.meetings.create.mutationOptions({
-      onSuccess: (data) => {
-        queryClient.invalidateQueries(
+      onSuccess: async (data) => {
+        await queryClient.invalidateQueries(
           trpc.meetings.getMany.queryOptions({}),
+        );
+        await queryClient.invalidateQueries(
+          trpc.premium.getFreeUsage.queryOptions(),
         );
 
         onSuccess?.(data?.id);
@@ -88,6 +93,9 @@ export const MeetingForm = ({
 
       onError: (error) => {
         toast.error(error.message);
+        if (error.data?.code === "FORBIDDEN") {
+          router.push("/upgrade");
+        }
       },
     }),
   );

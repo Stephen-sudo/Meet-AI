@@ -6,6 +6,7 @@ import {
   useMutation,
 } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/client";
+import { useRouter } from "next/navigation";
 import { AgentGetOne } from "../../types";
 import { useForm } from "react-hook-form";
 import { agentSchema } from "../../schema";
@@ -37,6 +38,7 @@ export const AgentForm = ({
 }: AgentFormProps) => {
   const queryClient = useQueryClient();
   const trpc = useTRPC();
+  const router = useRouter();
 
   const updateAgent = useMutation(
     trpc.agents.update.mutationOptions({
@@ -62,9 +64,12 @@ export const AgentForm = ({
 
   const createAgent = useMutation(
     trpc.agents.create.mutationOptions({
-      onSuccess: () => {
-        queryClient.invalidateQueries(
+      onSuccess: async () => {
+        await queryClient.invalidateQueries(
           trpc.agents.getMany.queryOptions({}),
+        );
+        await queryClient.invalidateQueries(
+          trpc.premium.getFreeUsage.queryOptions(),
         );
 
         onSuccess?.();
@@ -72,6 +77,10 @@ export const AgentForm = ({
 
       onError: (error) => {
         toast.error(error.message);
+
+        if (error.data?.code === "FORBIDDEN") {
+          router.push("/upgrade");
+        }
       },
     }),
   );
