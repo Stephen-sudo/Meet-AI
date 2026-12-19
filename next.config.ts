@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: [
+    "@stream-io/node-sdk",
+    "@stream-io/openai-realtime-api",
+    "ws",
+  ],
+
   async redirects() {
     return [
       {
