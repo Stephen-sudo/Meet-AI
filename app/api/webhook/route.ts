@@ -1,7 +1,7 @@
 import { eq, not, and } from "drizzle-orm";
 import {
   CallSessionStartedEvent,
-  CallSessionParticipantLeftEvent,
+  // CallSessionParticipantLeftEvent,
   CallEndedEvent,
   CallTranscriptionReadyEvent,
   CallRecordingReadyEvent,
