@@ -32,7 +32,7 @@ export const ChatUI = ({
 }: ChatUIProps) => {
   const trpc = useTRPC();
   const { mutateAsync: generateChatToken } = useMutation(
-    trpc.meetings.generateToken.mutationOptions(),
+    trpc.meetings.getStreamChatToken.mutationOptions(),
   );
 
   const [channel, setChannel] = useState<StreamChannel>();
