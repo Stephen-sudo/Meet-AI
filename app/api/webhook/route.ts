@@ -1,7 +1,7 @@
 import { eq, not, and } from "drizzle-orm";
 import {
   CallSessionStartedEvent,
-  CallSessionParticipantLeftEvent,
+  // CallSessionParticipantLeftEvent,
   CallEndedEvent,
   CallTranscriptionReadyEvent,
   CallRecordingReadyEvent,
@@ -161,22 +161,22 @@ export async function POST(req: NextRequest) {
   } else if (
     eventType === "call.session_participant_left"
   ) {
-    const event =
-      payload as CallSessionParticipantLeftEvent;
-    const meetingId = event.call_cid.split(":")[1];
-    if (!meetingId) {
-      return NextResponse.json(
-        {
-          error: "Missing meetingId",
-        },
-        { status: 400 },
-      );
-    }
-    const call = streamVideo.video.call(
-      "default",
-      meetingId,
-    );
-    await call.end();
+    // const event =
+    //   payload as CallSessionParticipantLeftEvent;
+    // const meetingId = event.call_cid.split(":")[1];
+    // if (!meetingId) {
+    //   return NextResponse.json(
+    //     {
+    //       error: "Missing meetingId",
+    //     },
+    //     { status: 400 },
+    //   );
+    // }
+    // const call = streamVideo.video.call(
+    //   "default",
+    //   meetingId,
+    // );
+    // await call.end();
     console.log("Participant left the meeting");
   } else if (eventType === "call.session_ended") {
     const event = payload as CallEndedEvent;
