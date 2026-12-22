@@ -14,7 +14,7 @@ export async function GET() {
     );
 
     const response = await openai.responses.create({
-      model: "gpt-4.1-mini",
+      model: "gpt-6.2-sol",
       input: "Connection Successful!",
     });
 

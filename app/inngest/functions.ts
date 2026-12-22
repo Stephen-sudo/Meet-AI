@@ -34,7 +34,7 @@ Example:
 - Feature X automatically does Y
 - Mention of integration with Z`.trim(),
   model: openai({
-    model: "gpt-5",
+    model: "gpt-6.2-sol",
     apiKey: process.env.OPENAI_API_KEY!,
   }),
 });
