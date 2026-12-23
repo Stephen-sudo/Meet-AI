@@ -1,0 +1,57 @@
+diff --git a/node_modules/@openai/realtime-api-beta/lib/conversation.js b/node_modules/@openai/realtime-api-beta/lib/conversation.js
+index f6b8f09..de0c764 100644
+--- a/node_modules/@openai/realtime-api-beta/lib/conversation.js
++++ b/node_modules/@openai/realtime-api-beta/lib/conversation.js
+@@ -143,24 +143,34 @@ export class RealtimeConversation {
+       return { item: null, delta: null };
+     },
+     'response.created': (event) => {
+-      const { response } = event;
+-      if (!this.responseLookup[response.id]) {
+-        this.responseLookup[response.id] = response;
+-        this.responses.push(response);
+-      }
+-      return { item: null, delta: null };
+-    },
+-    'response.output_item.added': (event) => {
+-      const { response_id, item } = event;
+-      const response = this.responseLookup[response_id];
+-      if (!response) {
+-        throw new Error(
+-          `response.output_item.added: Response "${response_id}" not found`,
+-        );
+-      }
+-      response.output.push(item.id);
+-      return { item: null, delta: null };
+-    },
++  const { response } = event;
++  if (!this.responseLookup[response.id]) {
++    this.responseLookup[response.id] = response;
++    this.responses.push(response);
++  }
++  return { item: null, delta: null };
++},
++
++'response.output_item.added': (event) => {
++  const { response_id, item } = event;
++  const response = this.responseLookup[response_id];
++
++  if (!response) {
++    throw new Error(
++      `response.output_item.added: Response "${response_id}" not found`,
++    );
++  }
++
++  if (!this.itemLookup[item.id]) {
++    this.EventProcessors['conversation.item.created']({
++      item,
++    });
++  }
++
++  response.output.push(item.id);
++  return { item: null, delta: null };
++},
++  
+     'response.output_item.done': (event) => {
+       const { item } = event;
+       if (!item) {

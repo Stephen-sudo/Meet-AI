@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "dev:webhook": "ngrok http --url=starlight-prototype-yonder.ngrok-free.dev 3000"
+    "dev:webhook": "ngrok http --url=starlight-prototype-yonder.ngrok-free.dev 3000",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@dicebear/collection": "^9.3.1",
@@ -101,6 +102,7 @@
     "drizzle-kit": "^0.31.4",
     "eslint": "^9",
     "eslint-config-next": "^15.5.29",
+    "patch-package": "^8.0.1",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "tailwindcss": "^4",
