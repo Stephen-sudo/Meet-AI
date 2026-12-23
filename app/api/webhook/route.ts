@@ -159,6 +159,13 @@ export async function POST(req: NextRequest) {
             item_id?: string;
             item?: { id?: string };
             response_id?: string;
+            error?: {
+              type?: string;
+              code?: string;
+              message?: string;
+              param?: string;
+              event_id?: string;
+            };
           };
         }) => {
           const relevantEvents = [
@@ -182,6 +189,9 @@ export async function POST(req: NextRequest) {
             item_id: event.item_id,
             item_id_from_item: event.item?.id,
             response_id: event.response_id,
+            error: event.error,
+            fullEvent:
+              event.type === "error" ? event : undefined,
           });
         },
       );
