@@ -197,6 +197,7 @@ export async function POST(req: NextRequest) {
       );
 
       realtimeClient.updateSession({
+        type: "realtime",
         instructions: existingAgent.instructions,
       });
     } catch (error) {
