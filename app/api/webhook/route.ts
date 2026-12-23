@@ -146,6 +146,45 @@ export async function POST(req: NextRequest) {
           openAiApiKey: process.env.OPENAI_API_KEY!,
           agentUserId: existingAgent.id,
         });
+      realtimeClient.on(
+        "realtime.event",
+        ({
+          source,
+          event,
+        }: {
+          source: string;
+          event: {
+            type: string;
+            event_id?: string;
+            item_id?: string;
+            item?: { id?: string };
+            response_id?: string;
+          };
+        }) => {
+          const relevantEvents = [
+            "conversation.item.created",
+            "response.created",
+            "response.output_item.added",
+            "response.content_part.added",
+            "response.output_item.done",
+            "response.done",
+            "error",
+          ];
+
+          if (!relevantEvents.includes(event.type)) {
+            return;
+          }
+
+          console.log("[REALTIME TRACE]", {
+            source,
+            type: event.type,
+            event_id: event.event_id,
+            item_id: event.item_id,
+            item_id_from_item: event.item?.id,
+            response_id: event.response_id,
+          });
+        },
+      );
 
       realtimeClient.updateSession({
         instructions: existingAgent.instructions,
